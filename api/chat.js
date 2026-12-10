@@ -39,6 +39,8 @@ const error = (status, e) => new Response(JSON.stringify({ e }), { status, heade
 function codigo(err) {
   console.error("Asistente PDG:", err?.status ?? "", err?.message ?? err);
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return "sin_clave";
+  // Sin crédito en la cuenta la página no muestra ningún error: responde el sitio, igual que cuando no hay clave.
+  if (err?.status === 402 || /credit balance is too low/i.test(err?.message ?? "")) return "sin_clave";
   if (err instanceof Anthropic.RateLimitError) return "rate_limited";
   return "upstream";
 }
